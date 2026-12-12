@@ -132,7 +132,6 @@ try{
     render(!first&&L.length>before);
     first=false;
     $('hit').disabled=false;
-    $('status').textContent='Delt teller – alle som åpner siden ser samme tall.';
   },err=>{
     $('status').textContent='Fikk ikke kontakt med databasen. Sjekk config og regler.';
     console.error(err);
