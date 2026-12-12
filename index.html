@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jinx-telleren</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d9231b,#7a0f0b);--ink:#fff8ec;--dk:light-dark(#1a0705,#0b0302);--pale:light-dark(#fff8ec,#1d0907);--pink:light-dark(#2a0c09,#f4d9d2);--acc:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Archivo Black",Impact,sans-serif;font-weight:400}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{min-height:88vh;display:grid;place-items:center;text-align:center;padding:40px 16px 56px}
+.hero>div{width:min(100%,720px)}
+.kick{font-weight:800;font-size:17px;margin:0 0 4px;opacity:.9}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0}
+.num{font-size:clamp(140px,38vw,300px);line-height:.9;margin:18px 0 6px;color:var(--acc);text-shadow:6px 6px 0 var(--dk);transition:transform .2s}
+.num.pop{animation:pop .45s}
+@keyframes pop{30%{transform:scale(1.15) rotate(-3deg)}}
+.sub{font-size:18px;margin:0 0 26px}
+.note{display:block;width:100%;max-width:440px;margin:0 auto 14px;padding:12px 14px;font-size:16px;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:10px}
+.note::placeholder{color:var(--ink);opacity:.7}
+.big{display:block;width:100%;max-width:440px;margin:0 auto;padding:22px 18px;font-family:"Archivo Black",Impact,sans-serif;font-size:clamp(22px,5vw,30px);background:var(--acc);color:#1a0705;border:0;border-radius:14px;box-shadow:0 8px 0 var(--dk);cursor:pointer;transition:transform .08s,box-shadow .08s}
+.big:active{transform:translateY(6px);box-shadow:0 2px 0 var(--dk)}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.ghost{min-height:44px;padding:8px 16px;background:transparent;color:var(--ink);border:2px solid var(--ink);border-radius:999px;cursor:pointer;font-weight:600}
+.ghost:disabled{opacity:.4;cursor:default}
+.status{font-size:13px;margin-top:14px;opacity:.85}
+</style>
+</head>
+<body>
+<style>
+.log{background:var(--pale);color:var(--pink);padding:48px 16px 64px}
+.log>div{max-width:1240px;margin:0 auto}
+h2{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 6px;color:light-dark(#d9231b,#ff8f7a)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:22px 0 28px}
+.stats div{border-top:4px solid light-dark(#d9231b,#ff8f7a);padding-top:8px}
+.stats b{display:block;font-family:"Archivo Black",Impact,sans-serif;font-weight:400;font-size:34px;line-height:1.1}
+.stats span{font-size:14px}
+ol{list-style:none;padding:0;margin:0;display:grid;gap:0}
+li{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid light-dark(#ead7cf,#3a1814)}
+li .n{font-family:"Archivo Black",Impact,sans-serif;color:light-dark(#d9231b,#ff8f7a)}
+li q{font-weight:600}
+li small{display:block;font-size:14px;opacity:.75}
+.empty{opacity:.75}
+</style>
+<section class="hero">
+<div>
+<p class="kick">Offisiell jinx-teller</p>
+<h1>Ganger Jørgen har jinxet oss</h1>
+<div class="num" id="num">0</div>
+<p class="sub" id="sub">Rent rulleblad. Foreløpig.</p>
+<input class="note" id="note" maxlength="120" placeholder="Hva sa han? (valgfritt)" aria-label="Hva sa Jørgen">
+<button class="big" id="hit">Jørgen jinxet oss!</button>
+<div class="row">
+<button class="ghost" id="undo" disabled>Angre siste</button>
+</div>
+<p class="status">Telleren lagres i denne nettleseren.</p>
+</div>
+</section>
+<section class="log">
+<div>
+<h2>Rullebladet</h2>
+<p>Hver eneste jinx, med tid og sitat.</p>
+<div class="stats" id="stats"></div>
+<ol id="list"><li class="empty"><span></span><span>Ingen jinxer registrert ennå.</span></li></ol>
+</div>
+</section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='jinx-jorgen';
+let state={log:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.log))state=s}catch(e){}
+
+const subs=['Rent rulleblad. Foreløpig.','Første jinx. Det starter her.','To ganger. Mønster?','Tre. Nå er det en vane.','Gutten er en vandrende forbannelse.'];
+const fmt=t=>new Date(t).toLocaleString('nb-NO',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
+
+function render(pop){
+  const L=state.log,n=L.length;
+  $('num').textContent=n;
+  if(pop){$('num').classList.remove('pop');void $('num').offsetWidth;$('num').classList.add('pop')}
+  $('sub').textContent=subs[Math.min(n,subs.length-1)];
+  $('undo').disabled=!n;
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth();
+  const month=L.filter(e=>{const d=new Date(e.t);return d.getFullYear()===y&&d.getMonth()===m}).length;
+  const byDay={};L.forEach(e=>byDay[day(e.t)]=(byDay[day(e.t)]||0)+1);
+  const best=Math.max(0,...Object.values(byDay));
+  const last=n?Math.floor((now-new Date(L[n-1].t))/864e5):null;
+  $('stats').innerHTML=[
+    [n,'jinxer totalt'],
+    [month,'denne måneden'],
+    [best,'flest på én dag'],
+    [last===null?'–':last===0?'I dag':last+' d','siden siste jinx']
+  ].map(([b,s])=>`<div><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+  $('list').innerHTML=n?L.map((e,i)=>({e,i})).reverse().map(({e,i})=>
+    `<li><span class="n">#${i+1}</span><span>${e.q?`<q>${esc(e.q)}</q>`:'<span>Uten sitat</span>'}<small>${esc(fmt(e.t))}</small></span></li>`).join('')
+    :'<li class="empty"><span></span><span>Ingen jinxer registrert ennå.</span></li>';
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+
+$('hit').addEventListener('click',()=>{
+  const q=$('note').value.trim().slice(0,120);
+  state.log.push(q?{t:Date.now(),q}:{t:Date.now()});
+  $('note').value='';render(true);save();
+});
+$('note').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('hit').click()}});
+$('undo').addEventListener('click',()=>{if(!state.log.length)return;state.log.pop();render(false);save()});
+render(false);
+}
+</script>
+</body>
+</html>
