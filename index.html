@@ -60,7 +60,7 @@ li small{display:block;font-size:14px;opacity:.75}
 <div class="row">
 <button class="ghost" id="undo" disabled>Angre siste</button>
 </div>
-<p class="status">Telleren lagres i denne nettleseren.</p>
+<p class="status" id="status">Kobler til …</p>
 </div>
 </section>
 <section class="log">
@@ -71,20 +71,32 @@ li small{display:block;font-size:14px;opacity:.75}
 <ol id="list"><li class="empty"><span></span><span>Ingen jinxer registrert ennå.</span></li></ol>
 </div>
 </section>
-<script>
-{
+<script type="module">
+// ====== LIM INN DIN FIREBASE-CONFIG HER (steg 4 i oppskriften) ======
+const firebaseConfig = {
+  apiKey: "LIM-INN",
+  authDomain: "LIM-INN",
+  databaseURL: "LIM-INN",
+  projectId: "LIM-INN",
+  storageBucket: "LIM-INN",
+  messagingSenderId: "LIM-INN",
+  appId: "LIM-INN"
+};
+// =====================================================================
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='jinx-jorgen';
-let state={log:[]};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.log))state=s}catch(e){}
+let L=[], first=true;
 
 const subs=['Rent rulleblad. Foreløpig.','Første jinx. Det starter her.','To ganger. Mønster?','Tre. Nå er det en vane.','Gutten er en vandrende forbannelse.'];
 const fmt=t=>new Date(t).toLocaleString('nb-NO',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
 
 function render(pop){
-  const L=state.log,n=L.length;
+  const n=L.length;
   $('num').textContent=n;
   if(pop){$('num').classList.remove('pop');void $('num').offsetWidth;$('num').classList.add('pop')}
   $('sub').textContent=subs[Math.min(n,subs.length-1)];
@@ -104,16 +116,43 @@ function render(pop){
     `<li><span class="n">#${i+1}</span><span>${e.q?`<q>${esc(e.q)}</q>`:'<span>Uten sitat</span>'}<small>${esc(fmt(e.t))}</small></span></li>`).join('')
     :'<li class="empty"><span></span><span>Ingen jinxer registrert ennå.</span></li>';
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 
-$('hit').addEventListener('click',()=>{
-  const q=$('note').value.trim().slice(0,120);
-  state.log.push(q?{t:Date.now(),q}:{t:Date.now()});
-  $('note').value='';render(true);save();
-});
-$('note').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('hit').click()}});
-$('undo').addEventListener('click',()=>{if(!state.log.length)return;state.log.pop();render(false);save()});
 render(false);
+$('hit').disabled=true;
+
+try{
+  const db=getDatabase(initializeApp(firebaseConfig));
+  const logRef=ref(db,'jinx/log');
+
+  // Lytter på databasen: alle som har siden åpen får nye jinxer med en gang
+  onValue(logRef,snap=>{
+    const v=snap.val()||{};
+    const before=L.length;
+    L=Object.entries(v).map(([id,e])=>({id,t:e.t,q:e.q})).sort((a,b)=>a.t-b.t);
+    render(!first&&L.length>before);
+    first=false;
+    $('hit').disabled=false;
+    $('status').textContent='Delt teller – alle som åpner siden ser samme tall.';
+  },err=>{
+    $('status').textContent='Fikk ikke kontakt med databasen. Sjekk config og regler.';
+    console.error(err);
+  });
+
+  $('hit').addEventListener('click',async()=>{
+    const q=$('note').value.trim().slice(0,120);
+    $('note').value='';
+    try{await push(logRef,q?{t:Date.now(),q}:{t:Date.now()})}
+    catch(e){$('status').textContent='Klarte ikke å lagre. Prøv igjen.';console.error(e)}
+  });
+  $('note').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('hit').click()}});
+  $('undo').addEventListener('click',async()=>{
+    if(!L.length)return;
+    try{await remove(ref(db,'jinx/log/'+L[L.length-1].id))}
+    catch(e){$('status').textContent='Klarte ikke å angre. Prøv igjen.';console.error(e)}
+  });
+}catch(e){
+  $('status').textContent='Firebase er ikke satt opp ennå – lim inn config i koden.';
+  console.error(e);
 }
 </script>
 </body>
