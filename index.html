@@ -30,7 +30,6 @@ body.locked #gate{display:grid}
 <div>
 <p class="kick">Offisiell jinx-teller</p>
 <p class="lock" aria-hidden="true">?!</p>
-<h1>Bare for gjengen</h1>
 <input type="hidden" name="username" value="gjengen" autocomplete="username">
 <input class="in" id="pw" type="password" required autocomplete="current-password" placeholder="Passord" aria-label="Passord">
 <button class="big" id="gGo" type="submit">Slipp meg inn</button>
@@ -194,7 +193,6 @@ const B={
       stop=onValue(logRef,s=>{
         const v=s.val()||{};
         cb(Object.entries(v).map(([id,e])=>({id,...e})));
-        el('status').textContent='Delt teller – alle i gjengen ser det samme.';
       },err=>{el('status').textContent='Fikk ikke kontakt med databasen. Sjekk regler og e-post i Firebase.';console.error(err)});
     });
   },
