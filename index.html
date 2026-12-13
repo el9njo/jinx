@@ -7,72 +7,144 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#d9231b,#7a0f0b);--ink:#fff8ec;--dk:light-dark(#1a0705,#0b0302);--pale:light-dark(#fff8ec,#1d0907);--pink:light-dark(#2a0c09,#f4d9d2);--acc:#ffd23f}
+:root{color-scheme:light dark;--bg:light-dark(#d9231b,#7a0f0b);--ink:#fff8ec;--dk:light-dark(#1a0705,#0b0302);--pale:light-dark(#fff8ec,#1d0907);--pink:light-dark(#2a0c09,#f4d9d2);--red:light-dark(#d9231b,#ff8f7a);--line:light-dark(#ead7cf,#3a1814);--acc:#ffd23f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.num{font-family:"Archivo Black",Impact,sans-serif;font-weight:400}
-button,input{font:inherit}
-button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+button,input,select{font:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.hero{min-height:88vh;display:grid;place-items:center;text-align:center;padding:40px 16px 56px}
+</style>
+</head>
+<body class="locked">
+<style>
+body.locked>section{display:none}
+#gate{display:none;min-height:100vh;place-items:center;text-align:center;padding:40px 16px}
+body.locked #gate{display:grid}
+#gate>div{width:min(100%,420px);display:grid;gap:14px}
+.lock{font-size:clamp(90px,26vw,160px);line-height:.9;font-family:"Archivo Black",Impact,sans-serif;color:var(--acc);text-shadow:6px 6px 0 var(--dk);margin:0}
+#gErr{min-height:1.5em;margin:0;font-weight:600}
+</style>
+<form id="gate" autocomplete="on">
+<div>
+<p class="kick">Offisiell jinx-teller</p>
+<p class="lock" aria-hidden="true">?!</p>
+<h1>Bare for gjengen</h1>
+<input type="hidden" name="username" value="gjengen" autocomplete="username">
+<input class="in" id="pw" type="password" required autocomplete="current-password" placeholder="Passord" aria-label="Passord">
+<button class="big" id="gGo" type="submit">Slipp meg inn</button>
+<p id="gErr" role="status"></p>
+</div>
+</form>
+
+<style>
+.hero{min-height:86vh;display:grid;place-items:center;text-align:center;padding:40px 16px 56px}
 .hero>div{width:min(100%,720px)}
 .kick{font-weight:800;font-size:17px;margin:0 0 4px;opacity:.9}
 h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0}
-.num{font-size:clamp(140px,38vw,300px);line-height:.9;margin:18px 0 6px;color:var(--acc);text-shadow:6px 6px 0 var(--dk);transition:transform .2s}
+.num{font-size:clamp(120px,32vw,260px);line-height:.9;margin:14px 0 4px;color:var(--acc);text-shadow:6px 6px 0 var(--dk)}
 .num.pop{animation:pop .45s}
 @keyframes pop{30%{transform:scale(1.15) rotate(-3deg)}}
-.sub{font-size:18px;margin:0 0 26px}
-.note{display:block;width:100%;max-width:440px;margin:0 auto 14px;padding:12px 14px;font-size:16px;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:10px}
-.note::placeholder{color:var(--ink);opacity:.7}
-.big{display:block;width:100%;max-width:440px;margin:0 auto;padding:22px 18px;font-family:"Archivo Black",Impact,sans-serif;font-size:clamp(22px,5vw,30px);background:var(--acc);color:#1a0705;border:0;border-radius:14px;box-shadow:0 8px 0 var(--dk);cursor:pointer;transition:transform .08s,box-shadow .08s}
+.sub{font-size:18px;margin:0 0 24px}
+form{max-width:460px;margin:0 auto;display:grid;gap:12px}
+.in{width:100%;padding:12px 14px;font-size:16px;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:10px}
+.in::placeholder{color:var(--ink);opacity:.7}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips:empty{display:none}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;border:0;background:var(--dk);color:var(--ink);cursor:pointer;font-weight:600}
+.chip[aria-pressed=true]{background:var(--acc);color:#1a0705}
+.big{padding:20px 18px;font-family:"Archivo Black",Impact,sans-serif;font-size:clamp(22px,5vw,30px);background:var(--acc);color:#1a0705;border:0;border-radius:14px;box-shadow:0 8px 0 var(--dk);cursor:pointer;transition:transform .08s,box-shadow .08s}
 .big:active{transform:translateY(6px);box-shadow:0 2px 0 var(--dk)}
-.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.big:disabled{opacity:.6;cursor:default}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
 .ghost{min-height:44px;padding:8px 16px;background:transparent;color:var(--ink);border:2px solid var(--ink);border-radius:999px;cursor:pointer;font-weight:600}
 .ghost:disabled{opacity:.4;cursor:default}
 .status{font-size:13px;margin-top:14px;opacity:.85}
 </style>
-</head>
-<body>
-<style>
-.log{background:var(--pale);color:var(--pink);padding:48px 16px 64px}
-.log>div{max-width:1240px;margin:0 auto}
-h2{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 6px;color:light-dark(#d9231b,#ff8f7a)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:22px 0 28px}
-.stats div{border-top:4px solid light-dark(#d9231b,#ff8f7a);padding-top:8px}
-.stats b{display:block;font-family:"Archivo Black",Impact,sans-serif;font-weight:400;font-size:34px;line-height:1.1}
-.stats span{font-size:14px}
-ol{list-style:none;padding:0;margin:0;display:grid;gap:0}
-li{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid light-dark(#ead7cf,#3a1814)}
-li .n{font-family:"Archivo Black",Impact,sans-serif;color:light-dark(#d9231b,#ff8f7a)}
-li q{font-weight:600}
-li small{display:block;font-size:14px;opacity:.75}
-.empty{opacity:.75}
-</style>
 <section class="hero">
 <div>
 <p class="kick">Offisiell jinx-teller</p>
-<h1>Ganger Jørgen har jinxet oss</h1>
+<h1>Ganger vi har blitt jinxet</h1>
 <div class="num" id="num">0</div>
-<p class="sub" id="sub">Rent rulleblad. Foreløpig.</p>
-<input class="note" id="note" maxlength="120" placeholder="Hva sa han? (valgfritt)" aria-label="Hva sa Jørgen">
-<button class="big" id="hit">Jørgen jinxet oss!</button>
-<div class="row">
-<button class="ghost" id="undo" disabled>Angre siste</button>
-</div>
+<p class="sub" id="sub">Ingen jinxer ennå. Foreløpig.</p>
+<form id="form" autocomplete="off">
+<input class="in" id="name" list="names" maxlength="40" required placeholder="Hvem jinxet?" aria-label="Hvem jinxet">
+<datalist id="names"></datalist>
+<div class="chips" id="chips"></div>
+<input class="in" id="note" maxlength="120" placeholder="Hva sa de? (valgfritt)" aria-label="Sitat">
+<button class="big" id="hit" type="submit">Jinx!</button>
+</form>
+<div class="row"><button class="ghost" id="undo" type="button" disabled>Angre siste</button><button class="ghost" id="logout" type="button">Logg ut</button></div>
 <p class="status" id="status">Kobler til …</p>
 </div>
 </section>
-<section class="log">
+<style>
+.pale{background:var(--pale);color:var(--pink);padding:48px 16px 64px}
+.pale>div{max-width:1240px;margin:0 auto}
+h2{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 6px;color:var(--red)}
+.board{list-style:none;padding:0;margin:20px 0 0;display:grid}
+.board li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.rank{font-family:"Archivo Black",Impact,sans-serif;font-size:26px;color:var(--red)}
+.who{font-weight:800;font-size:19px}
+.who small{display:block;font-weight:400;font-size:14px;opacity:.75}
+.bar{grid-column:2/3;height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:6px}
+.cnt{grid-row:1/3;grid-column:3;display:flex;align-items:center;gap:10px}
+.cnt b{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;font-size:32px}
+.plus{min-width:44px;min-height:44px;border-radius:999px;border:2px solid var(--red);background:transparent;color:var(--red);font-weight:800;cursor:pointer}
+.board li:first-child .who{font-size:22px}
+.board li:first-child .bar i{background:light-dark(#1a0705,var(--acc))}
+.empty{opacity:.75}
+</style>
+<section class="pale">
+<div>
+<h2>Ledertavla</h2>
+<p>Flest jinxer øverst. Trykk +1 for å registrere en ny jinx på samme person.</p>
+<ol class="board" id="board"><li class="empty">Ingen på tavla ennå.</li></ol>
+</div>
+</section>
+<style>
+.dark{background:var(--dk);color:var(--ink);padding:48px 16px 64px}
+.dark>div{max-width:1240px;margin:0 auto}
+.dark h2{color:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px;margin:20px 0 36px}
+.stats div{border-top:4px solid var(--acc);padding-top:8px}
+.stats b{display:block;font-family:"Archivo Black",Impact,sans-serif;font-weight:400;font-size:32px;line-height:1.1}
+.stats span{font-size:14px;opacity:.85}
+.log{list-style:none;padding:0;margin:16px 0 0}
+.log li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:12px 0;border-bottom:1px solid #3a1814}
+.log b{font-weight:800}
+.log q{display:block;font-weight:600;color:var(--acc)}
+.log small{font-size:14px;opacity:.7;text-align:end}
+.log .x{grid-column:1/-1}
+details{margin-top:36px;border-top:1px solid #3a1814;padding-top:16px}
+summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.merge{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.merge select{min-height:44px;padding:8px 12px;font-size:16px;border-radius:10px;background:var(--pale);color:var(--pink);border:0}
+.merge .ghost{border-color:var(--acc);color:var(--acc)}
+.hint{font-size:14px;opacity:.75;margin:6px 0 0}
+</style>
+<section class="dark">
 <div>
 <h2>Rullebladet</h2>
-<p>Hver eneste jinx, med tid og sitat.</p>
 <div class="stats" id="stats"></div>
-<ol id="list"><li class="empty"><span></span><span>Ingen jinxer registrert ennå.</span></li></ol>
+<h2>Siste jinxer</h2>
+<ol class="log" id="log"><li class="empty">Ingen jinxer registrert ennå.</li></ol>
+<details>
+<summary>Slå sammen navn</summary>
+<p class="hint">Har noen blitt skrevet på to måter, som «Jørgen» og «Jørgen M»? Flytt alle jinxene til ett navn.</p>
+<div class="merge">
+<select id="mFrom" aria-label="Flytt fra"></select>
+<span>inn i</span>
+<select id="mTo" aria-label="Flytt til"></select>
+<button class="ghost" id="mGo" type="button">Slå sammen</button>
+</div>
+</details>
 </div>
 </section>
 <script type="module">
-// Firebase-config
+// ====== Firebase-config ======
 const firebaseConfig = {
   apiKey: "AIzaSyB0eY950QKpCuQojdF4VSRDstuso40n1XE",
   authDomain: "jinx-16a03.firebaseapp.com",
@@ -80,79 +152,137 @@ const firebaseConfig = {
   projectId: "jinx-16a03",
   storageBucket: "jinx-16a03.firebasestorage.app",
   messagingSenderId: "752455222953",
-  appId: "1:752455222953:web:a7aa4ce86e5874bd06cbb8",
-  measurementId: "G-546QQJGRLX"
+  appId: "1:752455222953:web:a7aa4ce86e5874bd06cbb8"
 };
+// Felles bruker som gjengen logger inn som. E-posten er ikke hemmelig,
+// men passordet ligger bare i Firebase (Authentication → Users).
+const EMAIL = "gjengen@jinx-teller.no";
+// =============================
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getDatabase, ref, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase, ref, push, remove, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
+const app=initializeApp(firebaseConfig);
+const db=getDatabase(app), auth=getAuth(app);
+const logRef=ref(db,'jinx/log');
+const el=id=>document.getElementById(id);
+
+el('gate').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  el('gErr').textContent='Sjekker …';el('gGo').disabled=true;
+  try{await signInWithEmailAndPassword(auth,EMAIL,el('pw').value);el('pw').value=''}
+  catch(e){
+    const c=e&&e.code||'';
+    el('gErr').textContent=/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'Feil passord.':/too-many-requests/.test(c)?'For mange forsøk. Vent litt og prøv igjen.':'Fikk ikke logget inn. Prøv igjen.';
+    console.error(e);
+  }
+  el('gGo').disabled=false;
+});
+el('logout').addEventListener('click',()=>signOut(auth));
+
+let stop=null;
+const B={
+  listen(cb){
+    onAuthStateChanged(auth,u=>{
+      if(stop){stop();stop=null}
+      if(!u){
+        document.body.classList.add('locked');el('gErr').textContent='';cb([]);
+        setTimeout(()=>el('pw').focus(),50);return;
+      }
+      document.body.classList.remove('locked');
+      stop=onValue(logRef,s=>{
+        const v=s.val()||{};
+        cb(Object.entries(v).map(([id,e])=>({id,...e})));
+        el('status').textContent='Delt teller – alle i gjengen ser det samme.';
+      },err=>{el('status').textContent='Fikk ikke kontakt med databasen. Sjekk regler og e-post i Firebase.';console.error(err)});
+    });
+  },
+  add:e=>push(logRef,e),
+  del:id=>remove(ref(db,'jinx/log/'+id)),
+  rename(ids,to){const u={};ids.forEach(id=>u[id+'/n']=to);return update(logRef,u)}
+};
+
+// ---- felles visning (bruker backend B) ----
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let L=[], first=true;
-
-const subs=['Rent rulleblad. Foreløpig.','Første jinx. Det starter her.','To ganger. Mønster?','Tre. Nå er det en vane.','Gutten er en vandrende forbannelse.'];
-const fmt=t=>new Date(t).toLocaleString('nb-NO',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const norm=s=>String(s||'').trim().replace(/\s+/g,' ');
+const key=s=>norm(s).toLocaleLowerCase('nb');
+const DEFAULT='Jørgen';
+let L=[],G=[],first=true;
+const fmt=t=>new Date(t).toLocaleString('nb-NO',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
+const ant=n=>n===1?'1 jinx':n+' jinxer';
+
+function groups(){
+  const m=new Map();
+  for(const e of L){
+    const k=key(e.n);
+    if(!m.has(k))m.set(k,{name:norm(e.n),k,ids:[],c:0,t:0,q:''});
+    const g=m.get(k);g.c++;g.ids.push(e.id);
+    if(e.t>=g.t){g.t=e.t;if(e.q)g.q=e.q}
+  }
+  return [...m.values()].sort((a,b)=>b.c-a.c||b.t-a.t);
+}
 
 function render(pop){
-  const n=L.length;
+  G=groups();
+  const n=L.length,top=G[0];
   $('num').textContent=n;
   if(pop){$('num').classList.remove('pop');void $('num').offsetWidth;$('num').classList.add('pop')}
-  $('sub').textContent=subs[Math.min(n,subs.length-1)];
+  $('sub').textContent=!n?'Ingen jinxer ennå. Foreløpig.':G.length>1&&G[1].c===top.c?`Delt ledelse med ${ant(top.c)} hver.`:`${top.name} leder med ${ant(top.c)}.`;
   $('undo').disabled=!n;
-  const now=new Date(),y=now.getFullYear(),m=now.getMonth();
-  const month=L.filter(e=>{const d=new Date(e.t);return d.getFullYear()===y&&d.getMonth()===m}).length;
+  const cur=key($('name').value);
+  $('names').innerHTML=G.map(g=>`<option value="${esc(g.name)}">`).join('');
+  $('chips').innerHTML=G.slice(0,8).map(g=>`<button type="button" class="chip" data-n="${esc(g.name)}" aria-pressed="${g.k===cur}">${esc(g.name)}</button>`).join('');
+  const max=top?top.c:1;
+  $('board').innerHTML=G.length?G.map((g,i)=>`<li><span class="rank">${i+1}</span><span class="who">${esc(g.name)}${g.q?`<small>Sist: «${esc(g.q)}»</small>`:''}</span><span class="cnt"><b>${g.c}</b><button class="plus" type="button" data-n="${esc(g.name)}" aria-label="Ny jinx på ${esc(g.name)}">+1</button></span><span class="bar"><i style="width:${Math.max(4,g.c/max*100)}%"></i></span></li>`).join(''):'<li class="empty">Ingen på tavla ennå.</li>';
+  const now=new Date(),y=now.getFullYear(),mo=now.getMonth();
+  const month=L.filter(e=>{const d=new Date(e.t);return d.getFullYear()===y&&d.getMonth()===mo}).length;
   const byDay={};L.forEach(e=>byDay[day(e.t)]=(byDay[day(e.t)]||0)+1);
   const best=Math.max(0,...Object.values(byDay));
   const last=n?Math.floor((now-new Date(L[n-1].t))/864e5):null;
-  $('stats').innerHTML=[
-    [n,'jinxer totalt'],
-    [month,'denne måneden'],
-    [best,'flest på én dag'],
-    [last===null?'–':last===0?'I dag':last+' d','siden siste jinx']
-  ].map(([b,s])=>`<div><b>${esc(b)}</b><span>${s}</span></div>`).join('');
-  $('list').innerHTML=n?L.map((e,i)=>({e,i})).reverse().map(({e,i})=>
-    `<li><span class="n">#${i+1}</span><span>${e.q?`<q>${esc(e.q)}</q>`:'<span>Uten sitat</span>'}<small>${esc(fmt(e.t))}</small></span></li>`).join('')
-    :'<li class="empty"><span></span><span>Ingen jinxer registrert ennå.</span></li>';
+  $('stats').innerHTML=[[n,'jinxer totalt'],[G.length,'personer på tavla'],[month,'denne måneden'],[best,'flest på én dag'],[last===null?'–':last===0?'I dag':last+' d','siden siste jinx']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+  $('log').innerHTML=n?L.slice(-50).reverse().map(e=>`<li><span><b>${esc(norm(e.n))}</b>${e.q?`<q>${esc(e.q)}</q>`:''}</span><small>${esc(fmt(e.t))}</small></li>`).join(''):'<li class="empty">Ingen jinxer registrert ennå.</li>';
+  const opts=G.map(g=>`<option value="${esc(g.k)}">${esc(g.name)} (${g.c})</option>`).join('');
+  const f=$('mFrom').value,t=$('mTo').value;
+  $('mFrom').innerHTML=opts;$('mTo').innerHTML=opts;
+  if(f)$('mFrom').value=f;
+  $('mTo').value=t||(G[1]?G[1].k:'');
+  if(!$('mTo').value&&G[1])$('mTo').value=G[1].k;
+  $('mGo').disabled=G.length<2;
 }
+
+function setData(list){
+  const before=L.length;
+  L=list.map(e=>({id:e.id,t:+e.t||0,n:norm(e.n)||DEFAULT,q:e.q||''})).sort((a,b)=>a.t-b.t);
+  render(!first&&L.length>before);first=false;
+}
+function status(s){$('status').textContent=s}
+async function run(p,msg){try{await p}catch(e){status(msg);console.error(e)}}
+
+function addJinx(name,q){
+  name=norm(name);if(!name)return;
+  const g=G.find(g=>g.k===key(name));if(g)name=g.name;
+  const e={t:Date.now(),n:name.slice(0,40)};
+  q=norm(q).slice(0,120);if(q)e.q=q;
+  run(B.add(e),'Klarte ikke å lagre. Prøv igjen.');
+}
+
+$('form').addEventListener('submit',ev=>{ev.preventDefault();addJinx($('name').value,$('note').value);$('note').value=''});
+$('name').addEventListener('input',()=>{const k=key($('name').value);for(const c of $('chips').children)c.setAttribute('aria-pressed',key(c.dataset.n)===k)});
+$('chips').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;$('name').value=b.dataset.n;$('name').dispatchEvent(new Event('input'));$('note').focus()});
+$('board').addEventListener('click',ev=>{const b=ev.target.closest('.plus');if(b)addJinx(b.dataset.n,'')});
+$('undo').addEventListener('click',()=>{if(L.length)run(B.del(L[L.length-1].id),'Klarte ikke å angre. Prøv igjen.')});
+$('mGo').addEventListener('click',()=>{
+  const a=G.find(g=>g.k===$('mFrom').value),b=G.find(g=>g.k===$('mTo').value);
+  if(!a||!b||a===b){status('Velg to forskjellige navn.');return}
+  run(B.rename(a.ids,b.name),'Klarte ikke å slå sammen. Prøv igjen.');
+  status(`${a.name} er slått sammen med ${b.name}.`);
+});
 
 render(false);
-$('hit').disabled=true;
-
-try{
-  const db=getDatabase(initializeApp(firebaseConfig));
-  const logRef=ref(db,'jinx/log');
-
-  // Lytter på databasen: alle som har siden åpen får nye jinxer med en gang
-  onValue(logRef,snap=>{
-    const v=snap.val()||{};
-    const before=L.length;
-    L=Object.entries(v).map(([id,e])=>({id,t:e.t,q:e.q})).sort((a,b)=>a.t-b.t);
-    render(!first&&L.length>before);
-    first=false;
-    $('hit').disabled=false;
-  },err=>{
-    $('status').textContent='Fikk ikke kontakt med databasen. Sjekk config og regler.';
-    console.error(err);
-  });
-
-  $('hit').addEventListener('click',async()=>{
-    const q=$('note').value.trim().slice(0,120);
-    $('note').value='';
-    try{await push(logRef,q?{t:Date.now(),q}:{t:Date.now()})}
-    catch(e){$('status').textContent='Klarte ikke å lagre. Prøv igjen.';console.error(e)}
-  });
-  $('note').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('hit').click()}});
-  $('undo').addEventListener('click',async()=>{
-    if(!L.length)return;
-    try{await remove(ref(db,'jinx/log/'+L[L.length-1].id))}
-    catch(e){$('status').textContent='Klarte ikke å angre. Prøv igjen.';console.error(e)}
-  });
-}catch(e){
-  $('status').textContent='Firebase er ikke satt opp ennå – lim inn config i koden.';
-  console.error(e);
-}
+B.listen(setData);
 </script>
 </body>
 </html>
